@@ -96,5 +96,3 @@ Server akan berjalan di \`http://localhost:3000\`.
 ---
 **Catatan:** Folder \`node_modules\` dan file \`.env\` tidak disertakan dalam repository ini demi keamanan dan efisiensi.
 EOF
-
-echo "✅ File README.md berhasil dibuat!"
