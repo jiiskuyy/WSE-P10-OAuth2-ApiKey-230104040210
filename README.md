@@ -1,98 +1,99 @@
 cat <<EOF > README.md
 # Praktikum 10: Simulasi API Key & OAuth 2.0
 
-**Web Service Engineering** **Nama:** Muhammad Hifzi  
+**Mata Kuliah:** Web Service Engineering  
+**Nama:** Muhammad Hifzi  
 **NIM:** 230104040210  
 **Kelas:** TI23 A  
 
 ## 📖 Deskripsi Proyek
-Repository ini berisi implementasi simulasi keamanan RESTful API menggunakan dua metode otentikasi:
-1.  **API Key**: Digunakan untuk akses publik (Read-Only) guna membatasi akses klien tanpa login.
-2.  **OAuth 2.0 (JWT)**: Digunakan untuk akses privat yang memerlukan otentikasi pengguna dan otorisasi berbasis peran (Role-Based Access Control).
+Proyek ini adalah implementasi simulasi keamanan RESTful API menggunakan **Node.js** dan **Express.js**. Proyek ini mendemonstrasikan dua lapisan keamanan:
+1.  **API Key**: Digunakan untuk mengamankan endpoint publik (Read-Only).
+2.  **OAuth 2.0 (JWT)**: Digunakan untuk otentikasi user dan otorisasi akses ke endpoint privat (CRUD) berdasarkan peran (Role-Based Access Control).
 
-Project ini menggunakan **Node.js**, **Express.js**, dan database **MongoDB Atlas**.
+## 📂 Struktur Folder
+Berikut adalah struktur direktori dari proyek ini:
 
-## 🚀 Fitur Utama
-* **Public Endpoint Protection**: Middleware validasi header \`x-api-key\`.
-* **Authentication**: Login user dengan verifikasi password hash (bcrypt) dan penerbitan JSON Web Token (JWT).
-* **Private Endpoint Protection**: Middleware validasi \`Authorization: Bearer <token>\`.
-* **Role-Based Access Control (RBAC)**: Pembatasan akses CRUD (Create, Update, Delete) hanya untuk role \`admin\`.
-* **Database Seeding**: Script otomatis untuk mengisi data awal (User, Product, API Key).
+```text
+p10-oauth2-api-key-230104040210/
+│
+├── controllers/
+│   ├── authController.js       # Logika login & generate token
+│   └── productController.js    # Logika CRUD produk (Public & Private)
+│
+├── middleware/
+│   ├── validateApiKey.js       # Validasi header x-api-key
+│   └── validateToken.js        # Validasi header Authorization (Bearer Token)
+│
+├── models/
+│   ├── ApiKey.js               # Skema MongoDB untuk API Key
+│   ├── Product.js              # Skema MongoDB untuk Produk
+│   └── User.js                 # Skema MongoDB untuk User (Password Hash)
+│
+├── routes/
+│   ├── authRoutes.js           # Route untuk login (/token)
+│   └── productRoutes.js        # Route produk (/public dan /private)
+│
+├── seeders/
+│   └── seed.js                 # Script untuk mengisi data awal (Seeding)
+│
+├── utils/
+│   └── generateToken.js        # Helper untuk membuat JWT
+│
+├── .env                        # Konfigurasi Environment (Tidak di-upload ke GitHub)
+├── package.json                # Daftar dependensi proyek
+└── server.js                   # Entry point (Main File)
+```
 
-## 🛠️ Teknologi yang Digunakan
-* Node.js & Express.js
-* MongoDB Atlas & Mongoose
-* JSON Web Token (JWT)
-* BcryptJS (Hashing Password)
-* Dotenv
-
-## ⚙️ Cara Instalasi & Menjalankan
+## 🚀 Cara Instalasi & Menjalankan
 
 ### 1. Clone Repository
-\`\`\`bash
+```bash
 git clone https://github.com/jiiskuyy/WSE-P10-OAuth2-ApiKey.git
 cd WSE-P10-OAuth2-ApiKey
-\`\`\`
+```
 
 ### 2. Install Dependencies
-\`\`\`bash
+```bash
 npm install
-\`\`\`
+```
 
-### 3. Konfigurasi Environment Variable
-Buat file \`.env\` di root folder dan isi konfigurasi berikut (sesuaikan dengan kredensial MongoDB kamu):
+### 3. Konfigurasi Environment (.env)
+Buat file bernama \`.env\` di root folder dan isi dengan konfigurasi database kamu:
 
-\`\`\`env
+```env
 PORT=3000
 MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/p10_db?retryWrites=true&w=majority
 JWT_SECRET=rahasia-super-aman-simulasi-jwt
-\`\`\`
+```
 
 ### 4. Setup Database (Seeding)
-Jalankan perintah ini **sekali saja** untuk mengisi data awal (User Admin, User Biasa, & API Key):
-\`\`\`bash
+Jalankan perintah ini **sekali saja** untuk mengisi database dengan user Admin, User Biasa, dan API Key:
+```bash
 node seeders/seed.js
-\`\`\`
-_Pastikan muncul pesan "Proses Seeding Database Berhasil"._
+```
 
 ### 5. Jalankan Server
-\`\`\`bash
+```bash
 node server.js
-\`\`\`
-Server akan berjalan di \`http://localhost:3000\`.
+```
+Server berjalan di \`http://localhost:3000\`.
 
-## 🧪 Pengujian API (Postman)
+## 🧪 Dokumentasi API (Postman)
 
-### A. Akses Publik (API Key)
-* **Endpoint:** \`GET /api/v1/products/public\`
-* **Header:** * \`x-api-key\`: \`PRACTICUM_API_KEY_A_1234567890\`
-* **Hasil:** 200 OK (Daftar Produk)
+| Fitur | Method | Endpoint | Auth | Body/Header |
+| :--- | :--- | :--- | :--- | :--- |
+| **Get Public Products** | `GET` | `api v1 products public` | API Key | Header: `x-api-key` |
+| **Login (Get Token)** | `POST` | ` api v1auth token` | - | JSON: `{username, password}` |
+| **Create Product** | `POST` | `api/v1/products/private` | JWT (Admin) | Header: `Bearer <token>` |
+| **Update Product** | \`PUT\` | \`/api/v1/products/private/:id\` | JWT (Admin) | Header: \`Bearer <token>\` |
+| **Delete Product** | \`DELETE\` | \`/api/v1/products/private/:id\` | JWT (Admin) | Header: \`Bearer <token>\` |
 
-### B. Login (Mendapatkan Token)
-* **Endpoint:** \`POST /api/v1/auth/token\`
-* **Body (JSON):**
-    \`\`\`json
-    {
-      "username": "admin",
-      "password": "password123"
-    }
-    \`\`\`
-* **Hasil:** 200 OK (Mendapatkan \`access_token\`)
-
-### C. Akses Privat (Create Product)
-* **Endpoint:** \`POST /api/v1/products/private\`
-* **Authorization:** Bearer Token (Paste token admin di sini)
-* **Body (JSON):**
-    \`\`\`json
-    {
-      "name": "Laptop Baru",
-      "price": 15000000,
-      "stock": 5,
-      "description": "Barang baru"
-    }
-    \`\`\`
-* **Hasil:** 201 Created (Hanya bisa dilakukan oleh Admin)
+## 👤 Akun Demo (Seeder)
+* **Admin:** username: `admin`, password: `password123`
+* **User Biasa:** username: `userbiasa\`, password: `userpass`
+* **API Key:** `PRACTICUM_API_KEY_A_1234567890\`
 
 ---
-**Catatan:** Folder \`node_modules\` dan file \`.env\` tidak disertakan dalam repository ini demi keamanan dan efisiensi.
+**Catatan:** Folder `node_modules` dan file `.env` tidak disertakan dalam repository ini demi keamanan.
 EOF
